@@ -1,0 +1,17 @@
+{
+  "python": ["python"],
+  "java": ["java"],
+  "javascript": ["javascript", "js"],
+  "typescript": ["typescript", "ts"],
+  "sql": ["sql", "postgres", "mysql", "sqlite"],
+  "aws": ["aws", "amazon web services"],
+  "azure": ["azure"],
+  "gcp": ["gcp", "google cloud"],
+  "docker": ["docker"],
+  "kubernetes": ["kubernetes", "k8s"],
+  "react": ["react", "react.js", "reactjs"],
+  "node.js": ["node.js", "nodejs", "node"],
+  "ci/cd": ["ci/cd", "continuous integration", "continuous delivery", "continuous deployment"],
+  "linux": ["linux"],
+  "git": ["git"]
+}

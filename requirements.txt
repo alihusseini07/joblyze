@@ -1,0 +1,6 @@
+streamlit==1.38.0
+transformers>=4.42.0
+torch>=2.3.0
+pdfminer.six>=20231228
+regex>=2024.5.15
+ollama>=0.3.0

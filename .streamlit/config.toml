@@ -1,0 +1,7 @@
+[theme]
+base="dark"         
+primaryColor="#4F46E5"   # Joblyze accent (indigo)
+backgroundColor="#ffffff"
+secondaryBackgroundColor="#f6f7fb"
+textColor="#0f172a"
+font="sans serif"
