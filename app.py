@@ -92,7 +92,7 @@ if analyze:
         st.error("I couldn't find enough job text. Please paste a full job description or upload a PDF.")
         st.stop()
 
-    # Build resume text (if any)
+    # Build resume text
     resume_text = ""
     if uploaded_resume is not None:
         if uploaded_resume.type == "application/pdf":
@@ -125,7 +125,7 @@ if analyze:
         st.warning(f"Summarizer failed ({e}); using simple fallback.")
     progress_bar.progress(25, text=f"✅ Summarization complete — {sum_used}")
 
-    # ---------- Step 2 — Skill extraction (LLM + dictionary) ----------
+    # ---------- Step 2 — Skill extraction ----------
     llm_skills = {}
     if use_llm_skills:
         try:
@@ -134,19 +134,17 @@ if analyze:
             st.warning(f"LLM skill extraction failed ({e}); using dictionary only.")
             llm_skills = {}
 
-    dict_hits = extract_skills(source_text, compiled)              # [(name, count)]
-    merged = merge_and_rank_skills(dict_hits, llm_skills)          # [(name, score, src)]
+    dict_hits = extract_skills(source_text, compiled)
+    merged = merge_and_rank_skills(dict_hits, llm_skills)
     top_ranked = [(name, round(score, 2)) for (name, score, _src) in merged[:top_k]]
     progress_bar.progress(50, text="✅ Skill extraction complete (LLM merged)")
 
-    # ---------- Step 3 — Profile comparison (with resume) ----------
-    # If resume uploaded/pasted, build user_skills from resume:
+    # ---------- Step 3 — Profile comparison ----------
     user_skills = set()
     if resume_text:
         if use_llm_skills:
             try:
                 resume_llm = extract_skills_llm_ollama(resume_text, model=ollama_skill_model)
-                # Flatten categories into a set of normalized skill names
                 flat = set()
                 for cat, items in (resume_llm or {}).items():
                     if isinstance(items, list):
@@ -155,10 +153,8 @@ if analyze:
                                 flat.add(it.strip().lower())
                 user_skills = flat
             except Exception:
-                # fallback: parse as comma/newline separated text
                 user_skills = set(parse_user_skills(resume_text))
         else:
-            # dictionary-only fallback: parse simple list from pasted text
             user_skills = set(parse_user_skills(resume_text))
 
     extracted_names = {name for name, _score in top_ranked} | {name for (name, _cnt) in dict_hits}
@@ -206,16 +202,13 @@ if analyze:
         else:
             st.info("No skills detected from your resume input.")
 
-st.download_button(
-    "⬇️ Download Markdown",
-    data=md_blob.encode("utf-8"),
-    file_name="joblyze_analysis.md",
-    mime="text/markdown",
-    use_container_width=True,
-)
+    # 🔽 Download button – still INSIDE `if analyze:`
+    st.download_button(
+        "⬇️ Download Markdown",
+        data=md_blob.encode("utf-8"),
+        file_name="joblyze_analysis.md",
+        mime="text/markdown",
+        use_container_width=True,
+    )
 
 
-st.info(
-    "Tip: Pull an Ollama model first (e.g., `ollama pull llama3.1:8b`) if using the AI options in Advanced. "
-    "Resume upload supports PDF/TXT; if the PDF is image-only, use a text version."
-)
